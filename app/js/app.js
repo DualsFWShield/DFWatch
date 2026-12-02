@@ -214,8 +214,10 @@
     }
 
     const savedTheme = localStorage.getItem('dfwatch_theme') || 'default';
-    document.body.setAttribute('data-theme', savedTheme);
-    updateMetaThemeColor(savedTheme);
+    if (!document.documentElement.hasAttribute('data-dfws-app')) {
+        document.body.setAttribute('data-theme', savedTheme);
+        updateMetaThemeColor(savedTheme);
+    }
     const themeOptions = document.querySelectorAll('.theme-option');
     if (themeOptions.length > 0) {
         themeOptions.forEach(opt => {

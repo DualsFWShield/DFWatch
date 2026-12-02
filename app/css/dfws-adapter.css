@@ -1,0 +1,310 @@
+/* ==========================================================================
+   dfws-adapter.css — DFWS-Core Integration Layer for DFWatch
+   Loaded after DFWS-Core dfws-core.css and DFWatch app/css/style.css.
+   Aliases DFWatch tokens to --dfws-* and adapts native DFWatch chrome/cards
+   across all 5 DFWS styles without breaking existing layouts or business logic.
+   ========================================================================== */
+
+:root[data-dfws-app="dfwatch"] {
+  /* Stack DFWS overlays above DFWatch's own modals (--z-toast: 560) */
+  --dfws-z-backdrop: 575;
+  --dfws-z-modal: 580;
+  --dfws-z-switcher: 620;
+  --dfws-z-toast: 650;
+
+  /* Alias DFWatch semantic tokens to DFWS-Core */
+  --void: var(--dfws-bg);
+  --surface-1: var(--dfws-bg-elevated);
+  --surface-2: var(--dfws-surface);
+  --surface-3: var(--dfws-surface-hover);
+  --surface-4: var(--dfws-surface-2);
+  --glass: var(--dfws-surface-glass);
+  --glass-dense: var(--dfws-surface-glass);
+  --glass-light: var(--dfws-surface-2);
+  --glass-border: var(--dfws-border);
+  --glass-border-hover: var(--dfws-border-strong);
+
+  --iris-200: color-mix(in srgb, var(--dfws-accent) 72%, var(--dfws-text));
+  --iris-300: color-mix(in srgb, var(--dfws-accent) 86%, var(--dfws-text));
+  --iris-400: var(--dfws-accent);
+  --iris-500: var(--dfws-accent);
+  --iris-600: color-mix(in srgb, var(--dfws-accent) 82%, #000000);
+  --iris-glow: var(--dfws-accent-soft);
+  --iris-glow-soft: var(--dfws-accent-soft);
+  --iris-dim: var(--dfws-accent-soft);
+  --on-accent: var(--dfws-accent-contrast);
+  --cyan-400: var(--dfws-accent-secondary);
+
+  --emerald: var(--dfws-success);
+  --amber: var(--dfws-warning);
+  --danger: var(--dfws-danger);
+  --rose: var(--dfws-danger);
+
+  --text-primary: var(--dfws-text);
+  --text-secondary: var(--dfws-text-secondary);
+  --text-muted: var(--dfws-text-muted);
+
+  --border-subtle: var(--dfws-border);
+  --border-default: var(--dfws-border-strong);
+  --border-hover: var(--dfws-border-strong);
+  --border-focus: var(--dfws-accent);
+
+  --font: var(--dfws-font-main);
+  --font-display: var(--dfws-font-display);
+
+  --r-12: var(--dfws-radius-sm);
+  --r-16: var(--dfws-radius-md);
+  --r-20: var(--dfws-radius-card);
+  --r-24: var(--dfws-radius-lg);
+}
+
+:root[data-dfws-app="dfwatch"][data-dfws-scheme="dark"] {
+  --app-logo: url('../../logo/DFWatch-wnobg.png');
+}
+
+:root[data-dfws-app="dfwatch"][data-dfws-scheme="light"] {
+  --app-logo: url('../../logo/DFWatch-bnobg.png');
+}
+
+/* Base document sync + Capacitor safe-area support */
+:root[data-dfws-app="dfwatch"] body {
+  background-color: var(--dfws-bg);
+  color: var(--dfws-text);
+  font-family: var(--dfws-font-main);
+}
+
+:root[data-dfws-app="dfwatch"] #sidebar {
+  padding-top: calc(20px + var(--dfws-safe-top));
+  padding-bottom: calc(16px + var(--dfws-safe-bottom));
+  border-right: 1px solid var(--dfws-border);
+}
+
+:root[data-dfws-app="dfwatch"] #bottom-nav {
+  height: calc(var(--nav-h) + var(--dfws-safe-bottom));
+  padding-bottom: var(--dfws-safe-bottom);
+  border-top: 1px solid var(--dfws-border);
+}
+
+:root[data-dfws-app="dfwatch"] #app {
+  padding-top: var(--dfws-safe-top);
+  padding-bottom: calc(var(--nav-h) + var(--dfws-safe-bottom) + 16px);
+}
+
+@media (min-width: 768px) {
+  :root[data-dfws-app="dfwatch"] #app {
+    padding-bottom: calc(24px + var(--dfws-safe-bottom));
+  }
+}
+
+/* Brand & App Switcher trigger */
+:root[data-dfws-app="dfwatch"] .sidebar-brand {
+  justify-content: space-between;
+  gap: 8px;
+}
+
+:root[data-dfws-app="dfwatch"] .sidebar-brand .brand-logo {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 112px;
+  cursor: pointer;
+}
+
+.dfwatch-switcher-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: var(--dfws-radius-pill);
+  background: var(--dfws-surface-2);
+  border: 1px solid var(--dfws-border);
+  color: var(--dfws-text-secondary);
+  font-family: var(--dfws-font-main);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    color var(--dfws-duration-fast) var(--dfws-ease),
+    background-color var(--dfws-duration-fast) var(--dfws-ease),
+    border-color var(--dfws-duration-fast) var(--dfws-ease),
+    transform var(--dfws-duration-fast) var(--dfws-spring);
+}
+
+.dfwatch-switcher-btn:hover {
+  color: var(--dfws-text);
+  background: var(--dfws-surface-hover);
+  border-color: var(--dfws-accent);
+}
+
+.dfwatch-switcher-btn:active {
+  transform: scale(0.96);
+}
+
+/* --------------------------------------------------------------------------
+   Style 1: Standard (Balanced, Crisp, High Readability)
+   -------------------------------------------------------------------------- */
+:root[data-dfws-app="dfwatch"][data-dfws-style="standard"] #sidebar,
+:root[data-dfws-app="dfwatch"][data-dfws-style="standard"] #bottom-nav {
+  background: var(--dfws-bg-elevated);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-dfws-app="dfwatch"][data-dfws-style="standard"] .glass-panel,
+:root[data-dfws-app="dfwatch"][data-dfws-style="standard"] .settings-card {
+  background: var(--dfws-surface);
+  border-color: var(--dfws-border);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--dfws-shadow-sm);
+}
+
+/* --------------------------------------------------------------------------
+   Style 2: Liquid Glass (Apple HIG Refraction + Specular Rims)
+   -------------------------------------------------------------------------- */
+:root[data-dfws-app="dfwatch"][data-dfws-style="liquid-glass"] body::after {
+  opacity: 0.45;
+}
+
+:root[data-dfws-app="dfwatch"][data-dfws-style="liquid-glass"] #sidebar,
+:root[data-dfws-app="dfwatch"][data-dfws-style="liquid-glass"] #bottom-nav {
+  background: var(--dfws-lg-surface-strong, var(--dfws-surface-glass));
+  backdrop-filter: var(--dfws-lg-blur, blur(22px) saturate(185%));
+  -webkit-backdrop-filter: var(--dfws-lg-blur, blur(22px) saturate(185%));
+  border-color: var(--dfws-lg-border-chrome, var(--dfws-border-strong));
+  box-shadow: var(--dfws-lg-specular), var(--dfws-lg-shadow);
+}
+
+:root[data-dfws-app="dfwatch"][data-dfws-style="liquid-glass"] .glass-panel,
+:root[data-dfws-app="dfwatch"][data-dfws-style="liquid-glass"] .settings-card,
+:root[data-dfws-app="dfwatch"][data-dfws-style="liquid-glass"] .profile-hero {
+  background: var(--dfws-lg-surface, var(--dfws-surface));
+  border: 1px solid var(--dfws-lg-border, var(--dfws-border));
+  box-shadow: var(--dfws-lg-card-specular), var(--dfws-lg-card-shadow);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-dfws-app="dfwatch"][data-dfws-style="liquid-glass"] .modal-content {
+  background: var(--dfws-lg-modal-surface, var(--dfws-surface));
+  border: 1px solid var(--dfws-lg-border-strong, var(--dfws-border-strong));
+  backdrop-filter: var(--dfws-lg-blur, blur(22px) saturate(185%));
+  -webkit-backdrop-filter: var(--dfws-lg-blur, blur(22px) saturate(185%));
+  box-shadow: var(--dfws-lg-specular), var(--dfws-shadow-lg);
+}
+
+/* --------------------------------------------------------------------------
+   Style 3: Nothing OS (OLED Pure Black/White, Dot-Matrix, Hairline Borders)
+   -------------------------------------------------------------------------- */
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"] body {
+  background: #000000 !important;
+  background-image: none !important;
+  animation: none !important;
+}
+
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"][data-dfws-scheme="light"] body {
+  background: #ffffff !important;
+}
+
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"] body::before,
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"] body::after {
+  display: none !important;
+}
+
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"] #sidebar,
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"] #bottom-nav {
+  background-color: #000000 !important;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.14) 1px, transparent 1px) !important;
+  background-size: 8px 8px !important;
+  border-color: #262626 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"][data-dfws-scheme="light"] #sidebar,
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"][data-dfws-scheme="light"] #bottom-nav {
+  background-color: #ffffff !important;
+  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.12) 1px, transparent 1px) !important;
+  border-color: #d4d4d4 !important;
+}
+
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"] .glass-panel,
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"] .settings-card,
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"] .profile-hero,
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"] .modal-content {
+  background: #121212 !important;
+  border: 1px solid #262626 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"][data-dfws-scheme="light"] .glass-panel,
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"][data-dfws-scheme="light"] .settings-card,
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"][data-dfws-scheme="light"] .profile-hero,
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"][data-dfws-scheme="light"] .modal-content {
+  background: #f5f5f5 !important;
+  border-color: #d4d4d4 !important;
+}
+
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"] h1,
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"] h2,
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"] .section-title {
+  font-family: var(--dfws-font-display) !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* --------------------------------------------------------------------------
+   Style 4: Flat (Matte Surfaces, Zero Shadow, Zero Blur)
+   -------------------------------------------------------------------------- */
+:root[data-dfws-app="dfwatch"][data-dfws-style="flat"] body {
+  background-image: none !important;
+  animation: none !important;
+}
+
+:root[data-dfws-app="dfwatch"][data-dfws-style="flat"] body::before,
+:root[data-dfws-app="dfwatch"][data-dfws-style="flat"] body::after {
+  display: none !important;
+}
+
+:root[data-dfws-app="dfwatch"][data-dfws-style="flat"] #sidebar,
+:root[data-dfws-app="dfwatch"][data-dfws-style="flat"] #bottom-nav,
+:root[data-dfws-app="dfwatch"][data-dfws-style="flat"] .glass-panel,
+:root[data-dfws-app="dfwatch"][data-dfws-style="flat"] .settings-card,
+:root[data-dfws-app="dfwatch"][data-dfws-style="flat"] .modal-content {
+  background: var(--dfws-surface) !important;
+  border: 1.5px solid var(--dfws-border) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   Style 5: Neon (Accent Luminous Borders & Halos)
+   -------------------------------------------------------------------------- */
+:root[data-dfws-app="dfwatch"][data-dfws-style="neon"] #sidebar,
+:root[data-dfws-app="dfwatch"][data-dfws-style="neon"] #bottom-nav,
+:root[data-dfws-app="dfwatch"][data-dfws-style="neon"] .glass-panel,
+:root[data-dfws-app="dfwatch"][data-dfws-style="neon"] .settings-card,
+:root[data-dfws-app="dfwatch"][data-dfws-style="neon"] .modal-content {
+  border-color: color-mix(in srgb, var(--dfws-accent) 48%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--dfws-accent) 20%, transparent);
+}
+
+/* Ensure mounted DFWS settings panel fits seamlessly inside DFWatch profile card */
+#dfwatch-dfws-appearance .dfws-settings {
+  gap: 14px;
+}
+
+#dfwatch-dfws-appearance .dfws-settings-section {
+  background: var(--dfws-surface-2);
+  border-color: var(--dfws-border);
+}
+
+/* Keep DFWatch's hidden utility working above DFWS resets */
+:root[data-dfws-app="dfwatch"] .hidden {
+  display: none !important;
+}

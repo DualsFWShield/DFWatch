@@ -1,5 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html
+    lang="fr"
+    data-dfws-app="dfwatch"
+    data-dfws-default-style="liquid-glass"
+    data-dfws-default-preset="iris-void"
+>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -10,6 +15,7 @@
     <link rel="apple-touch-icon" href="logo/DFWatch-bbg.png">
     <link rel="icon" type="image/png" href="logo/DFWatch-bbg.png">
     <meta name="mobile-web-app-capable" content="yes">
+    <script>(function(){try{var r=document.documentElement,id=r.getAttribute('data-dfws-app')||'dfwatch',s=JSON.parse(localStorage.getItem('dfws_theme_v1_'+id)||localStorage.getItem('dfws_theme_v1_shared')||'{}');r.setAttribute('data-dfws-style',s.style||r.getAttribute('data-dfws-default-style')||'liquid-glass');r.setAttribute('data-dfws-preset',s.preset||r.getAttribute('data-dfws-default-preset')||'iris-void');if(s.preset==='light')r.setAttribute('data-dfws-scheme','light');}catch(_){}})();</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,7 +24,9 @@
     <script src="app/js/vendor/dexie.js"></script>
     <link rel="stylesheet" href="app/css/driver.css" />
     <script src="app/js/vendor/driver.js.iife.js"></script>
+    <link rel="stylesheet" href="https://ui.dualsfwshield.be/DFWS-Core/css/dfws-core.css" crossorigin="anonymous">
     <link rel="stylesheet" href="app/css/style.css">
+    <link rel="stylesheet" href="app/css/dfws-adapter.css">
 </head>
 <body>
     <div class="layout">
@@ -26,6 +34,7 @@
         <aside id="sidebar">
             <div class="sidebar-brand">
                 <div class="brand-logo" role="img" aria-label="DFWatch Logo"></div>
+                <button type="button" id="btn-dfwatch-switcher" class="dfwatch-switcher-btn" title="Suite DFWApps" aria-label="Ouvrir le sélecteur d'applications DFWApps">⊞</button>
             </div>
             <nav class="sidebar-nav" aria-label="Navigation principale">
                 <button type="button" class="sidebar-btn active" data-page="series" aria-current="page">
@@ -461,6 +470,7 @@
                             <div class="profile-hero-genres" id="profile-hero-genres"></div>
                         </div>
                         <div class="profile-hero-actions">
+                            <button type="button" class="action-btn secondary" id="btn-dfwatch-switcher-mobile" style="border-radius:var(--r-pill);">⊞ Apps DFW</button>
                             <button type="button" class="action-btn secondary" id="btn-edit-profile" style="border-radius:var(--r-pill);" data-i18n="modal.edit_profile">Éditer mon profil</button>
                             <button type="button" class="action-btn primary" id="btn-share-profile-card" style="border-radius:var(--r-pill);" data-i18n="profile.share_card">📸 Carte Réseaux Sociaux</button>
                         </div>
@@ -502,22 +512,11 @@
                                 <div id="profile-genres-list" style="display:flex; flex-direction:column; gap:8px;"></div>
                             </div>
                             
-                            <!-- Theme Picker -->
+                            <!-- Theme Picker (Powered by DFWS-Core) -->
                             <div class="settings-card glass-panel">
-                                <h2 class="section-title" style="margin-bottom:20px; font-size:16px;" data-i18n="profile.theme">Thème visuel</h2>
-                                <div class="theme-selector-grid">
-                                    <button type="button" class="theme-option" data-theme="auto"><div class="theme-color" style="background:linear-gradient(135deg, #08080f 50%, #f8fafc 50%); border:1px solid var(--border-default);"></div>Auto</button>
-                                    <button type="button" class="theme-option active" data-theme="default"><div class="theme-color" style="background:#08080f; border:1px solid #7c3aed;"></div>Void</button>
-                                    <button type="button" class="theme-option" data-theme="light"><div class="theme-color" style="background:#f8fafc;"></div>Light</button>
-                                    <button type="button" class="theme-option" data-theme="neon"><div class="theme-color" style="background:#000; box-shadow:0 0 8px #f0f;"></div>Neon</button>
-                                    <button type="button" class="theme-option" data-theme="forest"><div class="theme-color" style="background:#022c22;"></div>Forest</button>
-                                    <button type="button" class="theme-option" data-theme="blood"><div class="theme-color" style="background:#450a0a;"></div>Blood</button>
-                                    <button type="button" class="theme-option" data-theme="ocean"><div class="theme-color" style="background:#082f49;"></div>Ocean</button>
-                                    <button type="button" class="theme-option" data-theme="sunset"><div class="theme-color" style="background:linear-gradient(to right, #431407, #7c2d12);"></div>Sunset</button>
-                                    <button type="button" class="theme-option" data-theme="cyberpunk"><div class="theme-color" style="background:#fdf001;"></div>Cyber</button>
-                                    <button type="button" class="theme-option" data-theme="matrix"><div class="theme-color" style="background:#021808; border:1px solid #00ff41;"></div>Matrix</button>
-                                    <button type="button" class="theme-option" data-theme="gold"><div class="theme-color" style="background:linear-gradient(135deg, #27272a, #eab308);"></div>Gold</button>
-                                    <button type="button" class="theme-option" data-theme="retro"><div class="theme-color" style="background:linear-gradient(135deg, #2b1d42, #ff007f);"></div>Retro</button>
+                                <h2 class="section-title" style="margin-bottom:16px; font-size:16px;" data-i18n="profile.theme">Apparence &amp; Thème DFWS</h2>
+                                <div id="dfwatch-dfws-appearance">
+                                    <p style="font-size:13px; color:var(--text-muted);">Chargement du panneau d'apparence DFWS-Core…</p>
                                 </div>
                             </div>
                         </div>
@@ -1322,6 +1321,7 @@
     <script src="app/js/vendor/html2canvas.min.js"></script>
     <script src="app/js/app.js"></script>
     <script src="app/js/tutorial.js"></script>
+    <script type="module" src="app/js/dfws-bridge.js"></script>
     <script>
         let refreshing = false;
         window.updateApp = function() {

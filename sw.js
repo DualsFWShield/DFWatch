@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dfwatch-v10';
+const CACHE_NAME = 'dfwatch-v11';
 const IMAGE_CACHE_NAME = 'dfwatch-images-v1';
 const IMAGE_CORS_CACHE_NAME = 'dfwatch-images-cors-v1';
 const CORE_ASSETS = [
@@ -8,8 +8,10 @@ const CORE_ASSETS = [
   './nlp_fr.json',
   './nlp_en.json',
   './app/css/style.css',
+  './app/css/dfws-adapter.css',
   './app/css/driver.css',
   './app/js/app.js',
+  './app/js/dfws-bridge.js',
   './app/js/db.js',
   './app/js/tmdb.js',
   './app/js/achievements.js',
@@ -29,6 +31,18 @@ const CORE_ASSETS = [
 ];
 
 const OPTIONAL_EXTERNAL_ASSETS = [
+  'https://ui.dualsfwshield.be/DFWS-Core/css/dfws-core.css',
+  'https://ui.dualsfwshield.be/DFWS-Core/css/dfws-tokens.css',
+  'https://ui.dualsfwshield.be/DFWS-Core/css/dfws-components.css',
+  'https://ui.dualsfwshield.be/DFWS-Core/css/themes/presets.css',
+  'https://ui.dualsfwshield.be/DFWS-Core/css/themes/style-standard.css',
+  'https://ui.dualsfwshield.be/DFWS-Core/css/themes/style-liquid-glass.css',
+  'https://ui.dualsfwshield.be/DFWS-Core/css/themes/style-nothing.css',
+  'https://ui.dualsfwshield.be/DFWS-Core/css/themes/style-flat.css',
+  'https://ui.dualsfwshield.be/DFWS-Core/css/themes/style-neon.css',
+  'https://ui.dualsfwshield.be/DFWS-Core/js/dfws-engine.js',
+  'https://ui.dualsfwshield.be/DFWS-Core/js/dfws-shell.js',
+  'https://ui.dualsfwshield.be/DFWS-Core/apps-registry.json',
   'https://cdn.jsdelivr.net/npm/chart.js',
   'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap'
 ];
@@ -96,6 +110,23 @@ self.addEventListener('fetch', event => {
         } catch {
           return new Response('', { status: 408 });
         }
+      })
+    );
+    return;
+  }
+
+  // Network-First with cache fallback for DFWS-Core assets on ui.dualsfwshield.be
+  if (url.startsWith('https://ui.dualsfwshield.be/DFWS-Core/')) {
+    event.respondWith(
+      fetch(event.request).then(response => {
+        if (response && response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone));
+        }
+        return response;
+      }).catch(async () => {
+        const cached = await caches.match(event.request);
+        return cached || new Response('', { status: 503 });
       })
     );
     return;
