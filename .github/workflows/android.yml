@@ -1,16 +1,16 @@
-name: Build Android APK and AAB
+name: Build DFWatch Android APK
 
 on:
   push:
     branches: [ "main" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -18,70 +18,128 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: "20"
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
-          distribution: 'zulu'
-          java-version: '17'
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Accept Android SDK licenses
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER="$(ls -1 "$SDK_ROOT"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          fi
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
 
       - name: Build Web App
         run: npm run build:web
 
-      - name: Add Android Platform
-        run: npx cap add android
-
-      - name: Generate App Icons
+      - name: Generate App Icons from unified SVG
         run: |
           mkdir -p assets
-          cp logo/DFWatch-bbg.png assets/icon.png
-          cp logo/DFWatch-bbg.png assets/splash.png
-          npx @capacitor/assets generate --android
+          node -e '
+            const fs = require("fs");
+            const sharp = require("sharp");
+            (async () => {
+              const svg = fs.readFileSync("icon.svg");
+              const mono = fs.readFileSync("icon-monochrome.svg");
+              await sharp(svg).resize(1024, 1024).png().toFile("assets/icon-only.png");
+              await sharp(svg).resize(1024, 1024).png().toFile("assets/icon-foreground.png");
+              await sharp(mono).resize(1024, 1024).png().toFile("assets/icon-monochrome.png");
+              await sharp({ create: { width: 1024, height: 1024, channels: 4, background: "#111318" } }).png().toFile("assets/icon-background.png");
+              const centered = await sharp(svg).resize(640, 640).png().toBuffer();
+              await sharp({ create: { width: 2732, height: 2732, channels: 4, background: "#0A0A0A" } })
+                .composite([{ input: centered, gravity: "center" }])
+                .png()
+                .toFile("assets/splash.png");
+            })().catch((err) => { console.error(err); process.exit(1); });
+          '
 
-      - name: Sync Android Project
-        run: npx cap sync android
-
-      - name: Build Debug APK
-        working-directory: ./android
-        run: ./gradlew assembleDebug
-
-      - name: Build Release AAB (Unsigned)
-        working-directory: ./android
-        run: ./gradlew bundleRelease
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: dfwatch-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Upload AAB
-        uses: actions/upload-artifact@v4
-        with:
-          name: dfwatch-release-aab
-          path: android/app/build/outputs/bundle/release/app-release.aab
-
-      - name: Rename binaries
+      - name: Prepare Capacitor Android Project
+        env:
+          RUN_NUM: ${{ github.run_number }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk com.dualsfwshield.dfwatch.apk
-          cp android/app/build/outputs/bundle/release/app-release.aab com.dualsfwshield.dfwatch.aab
+          if [ ! -d android ]; then npx cap add android; fi
+          npx @capacitor/assets generate --android || true
+          npx cap sync android
+          node scripts/apply-dfws-android.js
 
-      - name: Create GitHub Release
+      - name: Build & Sign Release APK
+        env:
+          SECRET_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SECRET_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SECRET_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SECRET_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x android/gradlew
+          (cd android && ./gradlew assembleRelease --no-daemon)
+          EPHEMERAL="false"
+          if [ -n "$SECRET_KEYSTORE_B64" ]; then
+            printf '%s' "$SECRET_KEYSTORE_B64" | base64 --decode > release.keystore
+            KS_PASS="$SECRET_KEYSTORE_PASSWORD"
+            KS_ALIAS="$SECRET_KEY_ALIAS"
+            KEY_PASS="$SECRET_KEY_PASSWORD"
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 non configuré : signature CI éphémère utilisée."
+            EPHEMERAL="true"
+            keytool -genkeypair -v -keystore release.keystore -storetype PKCS12 \
+              -storepass dfws-ci-release -keypass dfws-ci-release -alias dfws-release \
+              -keyalg RSA -keysize 2048 -validity 3650 \
+              -dname "CN=DFWatch, OU=DFWS, O=DualsFWShield, L=Brussels, C=BE"
+            KS_PASS="dfws-ci-release"
+            KS_ALIAS="dfws-release"
+            KEY_PASS="dfws-ci-release"
+          fi
+          mkdir -p dist-android
+          RAW_APK="$(ls -1 android/app/build/outputs/apk/release/*.apk | head -n 1)"
+          ZIPALIGN="$(ls -1 "$ANDROID_HOME"/build-tools/*/zipalign | sort -V | tail -n 1)"
+          APKSIGNER="$(ls -1 "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)"
+          "$ZIPALIGN" -f -p 4 "$RAW_APK" dist-android/aligned.apk
+          APK_NAME="DFWatch-v1.0.${{ github.run_number }}.apk"
+          OUT_APK="dist-android/$APK_NAME"
+          "$APKSIGNER" sign --ks release.keystore --ks-pass "pass:$KS_PASS" --ks-key-alias "$KS_ALIAS" --key-pass "pass:$KEY_PASS" --out "$OUT_APK" dist-android/aligned.apk
+          "$APKSIGNER" verify "$OUT_APK"
+          CERT_SHA256=$("$APKSIGNER" verify --print-certs "$OUT_APK" | grep -m1 "SHA-256 digest" | awk '{print $NF}')
+          VCODE=$((100 + ${{ github.run_number }}))
+          node -e "
+            const fs = require('fs');
+            fs.writeFileSync('dist-android/release-meta.json', JSON.stringify({
+              appId: 'dfwatch',
+              packageId: 'com.dualsfwshield.dfwatch',
+              versionCode: $VCODE,
+              versionName: '1.0.${{ github.run_number }}',
+              apkName: '$APK_NAME',
+              certSha256: '$CERT_SHA256',
+              ephemeralSignature: $EPHEMERAL,
+              builtAt: new Date().toISOString()
+            }, null, 2));
+          "
+          rm -f dist-android/aligned.apk release.keystore
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFWatch-android-apk
+          path: dist-android/*
+
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: Build ${{ github.run_number }}
+          tag_name: v1.0.${{ github.run_number }}
+          name: DFWatch v1.0.${{ github.run_number }}
           make_latest: true
-          body: |
-            Automated build from commit ${{ github.sha }}.
-            
-            **Changes:**
-            ${{ github.event.head_commit.message }}
           files: |
-            com.dualsfwshield.dfwatch.apk
-            com.dualsfwshield.dfwatch.aab
+            dist-android/*.apk
+            dist-android/release-meta.json
           generate_release_notes: true

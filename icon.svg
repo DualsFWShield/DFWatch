@@ -1,44 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <defs>
-    <linearGradient id="bg-dfwatch" x1="48" y1="24" x2="464" y2="488" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#171E2E"/>
-      <stop offset="55%" stop-color="#0C101A"/>
-      <stop offset="100%" stop-color="#06080E"/>
+    <linearGradient id="dfws-base-dfwatch" x1="0" y1="0" x2="0" y2="1" gradientTransform="rotate(15 0.5 0.5)">
+      <stop offset="0%" stop-color="#1A1D24" />
+      <stop offset="100%" stop-color="#111318" />
     </linearGradient>
-    <radialGradient id="glow-dfwatch" cx="50%" cy="38%" r="58%">
-      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.34"/>
-      <stop offset="65%" stop-color="#4F46E5" stop-opacity="0.08"/>
-      <stop offset="100%" stop-color="#4F46E5" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="rim-dfwatch" x1="256" y1="12" x2="256" y2="500" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.44"/>
-      <stop offset="35%" stop-color="#818CF8" stop-opacity="0.32"/>
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+    <linearGradient id="dfws-bevel-dfwatch" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />
+      <stop offset="32%" stop-color="#FFFFFF" stop-opacity="0.02" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
     </linearGradient>
-    <linearGradient id="shield-dfwatch" x1="256" y1="54" x2="256" y2="462" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#818CF8" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#4F46E5" stop-opacity="0.03"/>
+    <filter id="dfws-fg-shadow-dfwatch" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000000" flood-opacity="0.28" />
+    </filter>
+        <linearGradient id="w-back" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#B0243C" />
+      <stop offset="100%" stop-color="#8C182D" />
     </linearGradient>
-    <linearGradient id="glyph-dfwatch" x1="128" y1="110" x2="384" y2="400" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="38%" stop-color="#818CF8"/>
-      <stop offset="100%" stop-color="#4F46E5"/>
+    <linearGradient id="w-front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#E6E9F0" />
     </linearGradient>
   </defs>
-  <!-- Unified DFW Squircle Base -->
-  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg-dfwatch)"/>
-  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#glow-dfwatch)"/>
-  <rect x="19" y="19" width="474" height="474" rx="109" stroke="url(#rim-dfwatch)" stroke-width="5"/>
-  <!-- Top Specular Horizon -->
-  <path d="M96 42 C176 28, 336 28, 416 42" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round"/>
-  <!-- Inner DFW Shield Crest -->
-  <path d="M256 64 L408 118 V246 C408 344 338 418 256 448 C174 418 104 344 104 246 V118 Z"
-        fill="url(#shield-dfwatch)" stroke="#818CF8" stroke-opacity="0.52" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M256 80 L392 128 V244 C392 330 330 398 256 426 C182 398 120 330 120 244 V128 Z"
-        stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2" stroke-linejoin="round"/>
-  <!-- App Emblem -->
-    <rect x="160" y="168" width="192" height="164" rx="28" fill="url(#glyph-dfwatch)" fill-opacity="0.16" stroke="url(#glyph-dfwatch)" stroke-width="13"/>
-  <path d="M228 212 L306 250 L228 288 Z" fill="#FFFFFF" stroke="#818CF8" stroke-width="8" stroke-linejoin="round"/>
-  <!-- Signature DFW Status Pip -->
-  <circle cx="256" cy="404" r="7" fill="#818CF8"/>
+  <!-- Layer 1: Matte Graphite Squircle Base + 2px 8% Top Bevel -->
+  <path d="M 256,12 H 768 C 940,12 1012,84 1012,256 V 768 C 1012,940 940,1012 768,1012 H 256 C 84,1012 12,940 12,768 V 256 C 12,84 84,12 256,12 Z" fill="url(#dfws-base-dfwatch)" stroke="url(#dfws-bevel-dfwatch)" stroke-width="2" />
+  <!-- Layer 2: Symbol Back Plane (10% satin gradient, zero neon stroke) -->
+  <g>
+        <rect x="234" y="318" width="556" height="388" rx="96" fill="url(#w-back)" />
+    <path d="M 330,321 H 694" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="3" stroke-linecap="round" />
+  </g>
+  <!-- Layer 3: Symbol Foreground Plane (2.5D overlap + soft shadow dy=+8 blur=16 28% black + 12% top highlight) -->
+  <g filter="url(#dfws-fg-shadow-dfwatch)">
+        <path d="M 454,424 C 454,408 471,399 485,407 L 606,496 C 618,504 618,520 606,528 L 485,617 C 471,625 454,616 454,600 Z" fill="url(#w-front)" />
+  </g>
 </svg>

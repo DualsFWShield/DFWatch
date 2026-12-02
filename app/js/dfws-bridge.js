@@ -100,13 +100,36 @@ DFWSEngine.registerGlassTargets([
   { selector: '.modal-overlay:not(.hidden) .modal-content', kind: 'modal', depth: 14, strength: 66, chromaticAberration: 3, blur: 3.5, saturate: 1.8, brightness: 1.05 }
 ]);
 
-// Attach sliding & drag-to-scrub glass pill on DFWatch's mobile bottom navigation
+// Attach sliding & drag-to-scrub glass pill on DFWatch's mobile bottom navigation & tabs
 const bottomNavEl = document.getElementById('bottom-nav');
 if (bottomNavEl) {
   DFWSShell.attachSlidingPill(bottomNavEl, {
     itemSelector: '.nav-btn',
     activeClass: 'active',
     pillClass: 'dfws-nav-pill'
+  });
+}
+document.querySelectorAll('.tab-bar').forEach((bar) => {
+  DFWSShell.attachSlidingPill(bar, {
+    itemSelector: '.tab',
+    activeClass: 'active',
+    pillClass: 'dfws-sliding-pill'
+  });
+});
+const searchTabsEl = document.querySelector('.search-tabs');
+if (searchTabsEl) {
+  DFWSShell.attachSlidingPill(searchTabsEl, {
+    itemSelector: '.search-tab',
+    activeClass: 'active',
+    pillClass: 'dfws-sliding-pill'
+  });
+}
+const achFiltersEl = document.getElementById('achievements-filters');
+if (achFiltersEl) {
+  DFWSShell.attachSlidingPill(achFiltersEl, {
+    itemSelector: '.ach-filter-btn',
+    activeClass: 'active',
+    pillClass: 'dfws-sliding-pill'
   });
 }
 

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="dfws-mono-cut-dfwatch">
+      <rect width="1024" height="1024" fill="black" />
+      <g fill="white">
+        <rect x="234" y="318" width="556" height="388" rx="96" />
+      </g>
+      <g fill="black" stroke="black" stroke-width="28" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M 454,424 C 454,408 471,399 485,407 L 606,496 C 618,504 618,520 606,528 L 485,617 C 471,625 454,616 454,600 Z" />
+      </g>
+    </mask>
+  </defs>
+  <g fill="#FFFFFF" mask="url(#dfws-mono-cut-dfwatch)">
+    <rect width="1024" height="1024" />
+  </g>
+  <g fill="#FFFFFF">
+    
+  </g>
+</svg>
