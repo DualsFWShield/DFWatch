@@ -170,10 +170,31 @@
 :root[data-dfws-app="dfwatch"][data-dfws-style="liquid-glass"] #sidebar,
 :root[data-dfws-app="dfwatch"][data-dfws-style="liquid-glass"] #bottom-nav {
   background: var(--dfws-lg-surface-strong, var(--dfws-surface-glass));
-  backdrop-filter: var(--dfws-lg-blur, blur(22px) saturate(185%));
-  -webkit-backdrop-filter: var(--dfws-lg-blur, blur(22px) saturate(185%));
+  backdrop-filter: var(--dfws-lg-backdrop-filter, var(--dfws-lg-blur, blur(22px) saturate(185%)));
+  -webkit-backdrop-filter: var(--dfws-lg-backdrop-filter, var(--dfws-lg-blur, blur(22px) saturate(185%)));
   border-color: var(--dfws-lg-border-chrome, var(--dfws-border-strong));
   box-shadow: var(--dfws-lg-specular), var(--dfws-lg-shadow);
+}
+
+:root[data-dfws-app="dfwatch"][data-dfws-style="liquid-glass"] #bottom-nav {
+  left: max(12px, var(--dfws-safe-left));
+  right: max(12px, var(--dfws-safe-right));
+  bottom: max(10px, var(--dfws-safe-bottom));
+  border-radius: 999px;
+  border: 1px solid var(--dfws-lg-border-chrome, var(--dfws-border-strong));
+  padding: 5px;
+}
+
+:root[data-dfws-app="dfwatch"] #bottom-nav.has-sliding-pill .nav-btn {
+  position: relative;
+  z-index: 2;
+  border-radius: 999px;
+}
+
+:root[data-dfws-app="dfwatch"] #bottom-nav.has-sliding-pill .nav-btn.active,
+:root[data-dfws-app="dfwatch"] #bottom-nav.has-sliding-pill .nav-btn.is-pill-hover {
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 :root[data-dfws-app="dfwatch"][data-dfws-style="liquid-glass"] .glass-panel,
@@ -189,8 +210,8 @@
 :root[data-dfws-app="dfwatch"][data-dfws-style="liquid-glass"] .modal-content {
   background: var(--dfws-lg-modal-surface, var(--dfws-surface));
   border: 1px solid var(--dfws-lg-border-strong, var(--dfws-border-strong));
-  backdrop-filter: var(--dfws-lg-blur, blur(22px) saturate(185%));
-  -webkit-backdrop-filter: var(--dfws-lg-blur, blur(22px) saturate(185%));
+  backdrop-filter: var(--dfws-lg-backdrop-filter, var(--dfws-lg-blur, blur(22px) saturate(185%)));
+  -webkit-backdrop-filter: var(--dfws-lg-backdrop-filter, var(--dfws-lg-blur, blur(22px) saturate(185%)));
   box-shadow: var(--dfws-lg-specular), var(--dfws-shadow-lg);
 }
 

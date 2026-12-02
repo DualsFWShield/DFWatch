@@ -93,6 +93,23 @@ DFWSShell.init({
   registryUrl: `${CDN_BASE}/apps-registry.json`
 });
 
+// Register native DFWatch surfaces for optical SVG Liquid Glass refraction
+DFWSEngine.registerGlassTargets([
+  { selector: '#bottom-nav', kind: 'bar', depth: 11, strength: 58, chromaticAberration: 3, blur: 2.5, saturate: 1.78, brightness: 1.06 },
+  { selector: '#sidebar', kind: 'topbar', depth: 12, strength: 52, chromaticAberration: 2, blur: 3, saturate: 1.76, brightness: 1.05 },
+  { selector: '.modal-overlay:not(.hidden) .modal-content', kind: 'modal', depth: 14, strength: 66, chromaticAberration: 3, blur: 3.5, saturate: 1.8, brightness: 1.05 }
+]);
+
+// Attach sliding & drag-to-scrub glass pill on DFWatch's mobile bottom navigation
+const bottomNavEl = document.getElementById('bottom-nav');
+if (bottomNavEl) {
+  DFWSShell.attachSlidingPill(bottomNavEl, {
+    itemSelector: '.nav-btn',
+    activeClass: 'active',
+    pillClass: 'dfws-nav-pill'
+  });
+}
+
 const mountEl = document.getElementById('dfwatch-dfws-appearance');
 if (mountEl) {
   DFWSEngine.renderSettingsPanel(mountEl, {
