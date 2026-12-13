@@ -3198,6 +3198,11 @@
             const rank = ProfileCard.getRank(level);
 
             window.dfwatch_current_level = level;
+            syncDFWatchNativeWidget({
+                hours: Math.floor(xpStats.totalMinutes / 60),
+                movies: xpStats.movies,
+                rankName
+            });
 
             const avatarRingDiv = document.getElementById('profile-avatar-ring');
             const avatarRingBgDiv = document.querySelector('.profile-avatar-ring-bg');
@@ -6115,3 +6120,47 @@ window.renderAvatarParticles = function(colors) {
     window.openDetail = openDetail;
 
 })();
+
+async function syncDFWatchNativeWidget(override = null) {
+    try {
+        const plugin = window.Capacitor?.Plugins?.DFWWidget;
+        if (!plugin?.updateWidget) return;
+        const seriesStats = typeof DB !== 'undefined' ? await DB.getSeriesStats() : { count: 0, totalMinutes: 0 };
+        const movieStats = typeof DB !== 'undefined' ? await DB.getMovieStats() : { count: 0, totalMinutes: 0 };
+        const shows = typeof db !== 'undefined' ? await db.series.toArray() : [];
+        const movies = typeof db !== 'undefined' ? await db.movies.toArray() : [];
+        const completedSeries = shows.filter((s) => s.is_finished === 1).length;
+        const completedMovies = override?.movies ?? movies.filter((m) => m.status === 'watched').length;
+        const hours = override?.hours ?? Math.floor(((seriesStats.totalMinutes || 0) + (movieStats.totalMinutes || 0)) / 60);
+        const watchingShow = shows.find((s) => s.is_finished !== 1);
+        let rankName = override?.rankName || '';
+        if (!rankName && typeof ProfileCard !== 'undefined') {
+            let achCount = 0;
+            try {
+                const ach = await db.achievements.toArray();
+                achCount = ach.filter((a) => a.unlocked).length;
+            } catch (_) {}
+            const xp = ProfileCard.calculateXP({
+                episodes: seriesStats.count || 0,
+                movies: completedMovies,
+                totalMinutes: (seriesStats.totalMinutes || 0) + (movieStats.totalMinutes || 0),
+                achievements: achCount
+            });
+            const lvl = ProfileCard.getLevel(xp);
+            rankName = ProfileCard.getRankName(lvl, localStorage.getItem('dfwatch_lang') || 'fr', xp);
+        }
+        const safeRank = String(rankName || 'Spectateur');
+        await plugin.updateWidget({
+            watchHours: `${hours}h`,
+            completedSeries: String(completedSeries),
+            completedMovies: String(completedMovies),
+            rank: safeRank,
+            rankShort: safeRank.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]/g, '').slice(0, 5).toUpperCase() || 'RANK',
+            nextTitle: watchingShow?.name || watchingShow?.title || 'Touchez pour ouvrir DFWatch'
+        });
+    } catch (_) {}
+}
+setTimeout(() => syncDFWatchNativeWidget(), 1200);
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') syncDFWatchNativeWidget();
+});
