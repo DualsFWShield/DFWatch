@@ -36,10 +36,13 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 
 @CapacitorPlugin(name = "DFWSLauncher")
 public class DFWSLauncherPlugin extends Plugin {
@@ -149,6 +152,71 @@ public class DFWSLauncherPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void saveFileStart(PluginCall call) {
+        try {
+            File outDir = new File(getContext().getCacheDir(), "exports");
+            if (!outDir.exists()) {
+                outDir.mkdirs();
+            }
+            String transferId = UUID.randomUUID().toString();
+            File tmpFile = new File(outDir, transferId + ".part");
+            if (tmpFile.exists()) {
+                tmpFile.delete();
+            }
+            tmpFile.createNewFile();
+            JSObject ret = new JSObject();
+            ret.put("transferId", transferId);
+            call.resolve(ret);
+        } catch (Throwable err) {
+            call.reject("Unable to start file transfer", safeErrMsg(err));
+        }
+    }
+
+    @PluginMethod
+    public void saveFileChunk(PluginCall call) {
+        String transferId = call.getString("transferId", "");
+        String data = call.getString("data", "");
+        String encoding = call.getString("encoding", "utf8");
+        if (transferId == null || transferId.isEmpty() || transferId.contains("/") || transferId.contains("\\\\")) {
+            call.reject("Invalid transferId");
+            return;
+        }
+        try {
+            byte[] bytes = decodePayload(data, encoding);
+            File outDir = new File(getContext().getCacheDir(), "exports");
+            File tmpFile = new File(outDir, transferId + ".part");
+            try (FileOutputStream fos = new FileOutputStream(tmpFile, true)) {
+                fos.write(bytes);
+                fos.flush();
+            }
+            JSObject ret = new JSObject();
+            ret.put("ok", true);
+            call.resolve(ret);
+        } catch (Throwable err) {
+            call.reject("Unable to write file chunk", safeErrMsg(err));
+        }
+    }
+
+    @PluginMethod
+    public void saveFileFinish(PluginCall call) {
+        String transferId = call.getString("transferId", "");
+        String rawName = call.getString("filename", "dfwatch-export.json");
+        String mimeType = call.getString("mimeType", "application/octet-stream");
+        if (transferId == null || transferId.isEmpty() || transferId.contains("/") || transferId.contains("\\\\")) {
+            call.reject("Invalid transferId");
+            return;
+        }
+        File outDir = new File(getContext().getCacheDir(), "exports");
+        File tmpFile = new File(outDir, transferId + ".part");
+        if (!tmpFile.exists()) {
+            call.reject("Transfer file not found");
+            return;
+        }
+        String safeName = sanitizeFilename(rawName);
+        deliverSavedFile(call, tmpFile, safeName, mimeType, true);
+    }
+
+    @PluginMethod
     public void saveFile(PluginCall call) {
         String rawName = call.getString("filename", "dfwatch-export.json");
         String mimeType = call.getString("mimeType", "application/octet-stream");
@@ -160,52 +228,82 @@ public class DFWSLauncherPlugin extends Plugin {
             return;
         }
 
+        String safeName = sanitizeFilename(rawName);
+        try {
+            byte[] bytes = decodePayload(data, encoding);
+            File outDir = new File(getContext().getCacheDir(), "exports");
+            if (!outDir.exists()) {
+                outDir.mkdirs();
+            }
+            File outFile = new File(outDir, safeName);
+            try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                fos.write(bytes);
+                fos.flush();
+            }
+            deliverSavedFile(call, outFile, safeName, mimeType, false);
+        } catch (Throwable err) {
+            call.reject("Unable to save or share file", safeErrMsg(err));
+        }
+    }
+
+    private String sanitizeFilename(String rawName) {
         String safeName = new File(rawName != null ? rawName : "dfwatch-export.json").getName()
             .replace('/', '_')
             .replace('\\\\', '_')
             .trim();
-        if (safeName.isEmpty()) {
-            safeName = "dfwatch-export.json";
-        }
+        return safeName.isEmpty() ? "dfwatch-export.json" : safeName;
+    }
 
-        byte[] bytes;
-        try {
-            if ("base64".equalsIgnoreCase(encoding)) {
-                String cleanB64 = data;
-                int commaIdx = cleanB64.indexOf(',');
-                if (cleanB64.startsWith("data:") && commaIdx != -1) {
-                    cleanB64 = cleanB64.substring(commaIdx + 1);
-                }
-                bytes = Base64.decode(cleanB64, Base64.DEFAULT);
-            } else {
-                bytes = data.getBytes(StandardCharsets.UTF_8);
+    private String safeErrMsg(Throwable err) {
+        if (err == null) return "unknown_error";
+        String msg = err.getMessage();
+        return (msg != null && !msg.isEmpty()) ? msg : err.getClass().getSimpleName();
+    }
+
+    private byte[] decodePayload(String data, String encoding) {
+        if ("base64".equalsIgnoreCase(encoding)) {
+            String cleanB64 = data != null ? data : "";
+            int commaIdx = cleanB64.indexOf(',');
+            if (cleanB64.startsWith("data:") && commaIdx != -1) {
+                cleanB64 = cleanB64.substring(commaIdx + 1);
             }
-        } catch (Throwable err) {
-            call.reject("Failed to encode file data", err.getMessage());
-            return;
+            return Base64.decode(cleanB64, Base64.DEFAULT);
         }
+        return (data != null ? data : "").getBytes(StandardCharsets.UTF_8);
+    }
+
+    private void deliverSavedFile(PluginCall call, File sourceFile, String safeName, String mimeType, boolean deleteSourceOnMediaStoreSuccess) {
+        String cleanMime = (mimeType != null && !mimeType.isEmpty()) ? mimeType : "application/octet-stream";
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             try {
                 ContentValues values = new ContentValues();
                 values.put(MediaStore.MediaColumns.DISPLAY_NAME, safeName);
-                values.put(MediaStore.MediaColumns.MIME_TYPE, mimeType);
+                values.put(MediaStore.MediaColumns.MIME_TYPE, cleanMime);
                 values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
                 values.put(MediaStore.MediaColumns.IS_PENDING, 1);
 
                 ContentResolver resolver = getContext().getContentResolver();
                 Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
                 if (uri != null) {
-                    try (OutputStream out = resolver.openOutputStream(uri)) {
+                    try (InputStream in = new FileInputStream(sourceFile);
+                         OutputStream out = resolver.openOutputStream(uri)) {
                         if (out == null) {
                             throw new IOException("Unable to open MediaStore output stream");
                         }
-                        out.write(bytes);
+                        byte[] buf = new byte[8192];
+                        int len;
+                        while ((len = in.read(buf)) != -1) {
+                            out.write(buf, 0, len);
+                        }
                         out.flush();
                     }
                     ContentValues done = new ContentValues();
                     done.put(MediaStore.MediaColumns.IS_PENDING, 0);
                     resolver.update(uri, done, null, null);
+                    if (deleteSourceOnMediaStoreSuccess) {
+                        sourceFile.delete();
+                    }
 
                     JSObject ret = new JSObject();
                     ret.put("saved", true);
@@ -221,27 +319,32 @@ public class DFWSLauncherPlugin extends Plugin {
         }
 
         try {
-            File outDir = new File(getContext().getCacheDir(), "exports");
-            if (!outDir.exists()) {
-                outDir.mkdirs();
-            }
-            File outFile = new File(outDir, safeName);
-            try (FileOutputStream fos = new FileOutputStream(outFile)) {
-                fos.write(bytes);
-                fos.flush();
+            File targetFile = sourceFile;
+            if (!sourceFile.getName().equals(safeName)) {
+                targetFile = new File(sourceFile.getParentFile(), safeName);
+                if (targetFile.exists()) {
+                    targetFile.delete();
+                }
+                if (!sourceFile.renameTo(targetFile)) {
+                    targetFile = sourceFile;
+                }
             }
             Uri shareUri = FileProvider.getUriForFile(
                 getContext(),
                 getContext().getPackageName() + ".fileprovider",
-                outFile
+                targetFile
             );
             Intent shareIntent = new Intent(Intent.ACTION_SEND);
-            shareIntent.setType(mimeType);
+            shareIntent.setType(cleanMime);
             shareIntent.putExtra(Intent.EXTRA_STREAM, shareUri);
-            shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             Intent chooser = Intent.createChooser(shareIntent, safeName);
-            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            getContext().startActivity(chooser);
+            if (getActivity() != null) {
+                getActivity().runOnUiThread(() -> getActivity().startActivity(chooser));
+            } else {
+                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(chooser);
+            }
 
             JSObject ret = new JSObject();
             ret.put("saved", true);
@@ -249,7 +352,7 @@ public class DFWSLauncherPlugin extends Plugin {
             ret.put("filename", safeName);
             call.resolve(ret);
         } catch (Throwable err) {
-            call.reject("Unable to save or share file", err.getMessage());
+            call.reject("Unable to save or share file", safeErrMsg(err));
         }
     }
 

@@ -50,7 +50,9 @@ const Exporter = {
         }
 
         const filename = `dfwatch-backup-${new Date().toISOString().split('T')[0]}.json`;
-        await this._downloadFile(JSON.stringify(backup, null, 2), filename, 'application/json');
+        const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
+        const json = isNative ? JSON.stringify(backup) : JSON.stringify(backup, null, 2);
+        await this._downloadFile(json, filename, 'application/json');
     },
 
     async exportID() {
@@ -140,13 +142,31 @@ const Exporter = {
             typeof window.Capacitor.isNativePlatform === 'function' &&
             window.Capacitor.isNativePlatform()
         );
-        const nativeSaver = window.Capacitor?.Plugins?.DFWSLauncher?.saveFile;
+        const nativePlugin = window.Capacitor?.Plugins?.DFWSLauncher;
 
-        if (isNative && typeof nativeSaver === 'function') {
-            await window.Capacitor.Plugins.DFWSLauncher.saveFile({
+        if (isNative && typeof nativePlugin?.saveFile === 'function') {
+            const payload = typeof content === 'string' ? content : String(content);
+            const CHUNK_SIZE = 200000;
+            if (encoding !== 'base64' && payload.length > CHUNK_SIZE && typeof nativePlugin.saveFileStart === 'function') {
+                const { transferId } = await nativePlugin.saveFileStart();
+                for (let offset = 0; offset < payload.length; offset += CHUNK_SIZE) {
+                    await nativePlugin.saveFileChunk({
+                        transferId,
+                        data: payload.slice(offset, offset + CHUNK_SIZE),
+                        encoding: 'utf8'
+                    });
+                }
+                await nativePlugin.saveFileFinish({
+                    transferId,
+                    filename,
+                    mimeType
+                });
+                return;
+            }
+            await nativePlugin.saveFile({
                 filename,
                 mimeType,
-                data: typeof content === 'string' ? content : String(content),
+                data: payload,
                 encoding
             });
             return;
