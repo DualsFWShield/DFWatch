@@ -1199,13 +1199,19 @@ const ProfileCard = (() => {
         return renderCard(data);
     }
 
-    function download(canvas, format = '1:1') {
+    async function download(canvas, format = '1:1') {
         try {
             const safeFormat = String(format || '1:1').replace(':', 'x');
             const date = new Date().toISOString().slice(0, 10);
+            const filename = `dfwatch-profile-${safeFormat}-${date}.png`;
+            const dataUrl = canvas.toDataURL('image/png');
+            if (window.Exporter?._downloadFile) {
+                await window.Exporter._downloadFile(dataUrl, filename, 'image/png', 'base64');
+                return;
+            }
             const link = document.createElement('a');
-            link.download = `dfwatch-profile-${safeFormat}-${date}.png`;
-            link.href = canvas.toDataURL('image/png');
+            link.download = filename;
+            link.href = dataUrl;
             link.click();
         } catch (e) {
             console.warn('Download failed:', e);

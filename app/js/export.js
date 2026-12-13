@@ -49,13 +49,8 @@ const Exporter = {
             };
         }
 
-        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `dfwatch-backup-${new Date().toISOString().split('T')[0]}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
+        const filename = `dfwatch-backup-${new Date().toISOString().split('T')[0]}.json`;
+        await this._downloadFile(JSON.stringify(backup, null, 2), filename, 'application/json');
     },
 
     async exportID() {
@@ -107,13 +102,8 @@ const Exporter = {
             }
         };
 
-        const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `dfwatch-id-${new Date().toISOString().split('T')[0]}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
+        const filename = `dfwatch-id-${new Date().toISOString().split('T')[0]}.json`;
+        await this._downloadFile(JSON.stringify(exportData, null, 2), filename, 'application/json');
     },
 
     async exportAlgoComplete() {
@@ -132,13 +122,8 @@ const Exporter = {
             }
         };
 
-        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `dfwatch-algo-${new Date().toISOString().split('T')[0]}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
+        const filename = `dfwatch-algo-${new Date().toISOString().split('T')[0]}.json`;
+        await this._downloadFile(JSON.stringify(backup, null, 2), filename, 'application/json');
     },
 
     // ---- Universal CSV Exports (Letterboxd & Trakt) ----
@@ -148,14 +133,46 @@ const Exporter = {
         return `"${s}"`;
     },
 
-    _downloadFile(content, filename, type = 'text/csv;charset=utf-8;') {
+    async _downloadFile(content, filename, type = 'text/csv;charset=utf-8;', encoding = 'utf8') {
+        const mimeType = String(type || 'application/octet-stream').split(';')[0].trim();
+        const isNative = Boolean(
+            window.Capacitor &&
+            typeof window.Capacitor.isNativePlatform === 'function' &&
+            window.Capacitor.isNativePlatform()
+        );
+        const nativeSaver = window.Capacitor?.Plugins?.DFWSLauncher?.saveFile;
+
+        if (isNative && typeof nativeSaver === 'function') {
+            await window.Capacitor.Plugins.DFWSLauncher.saveFile({
+                filename,
+                mimeType,
+                data: typeof content === 'string' ? content : String(content),
+                encoding
+            });
+            return;
+        }
+
+        if (encoding === 'base64' && typeof content === 'string' && content.startsWith('data:')) {
+            const a = document.createElement('a');
+            a.href = content;
+            a.download = filename;
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            return;
+        }
+
         const blob = new Blob([content], { type });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
         a.download = filename;
+        a.style.display = 'none';
+        document.body.appendChild(a);
         a.click();
-        URL.revokeObjectURL(url);
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     },
 
     async exportLetterboxdCSV() {

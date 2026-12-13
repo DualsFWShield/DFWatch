@@ -4248,26 +4248,31 @@
         btnExportConfirm.addEventListener('click', async () => {
             window.closeOverlay('export-modal');
             const format = document.querySelector('input[name="export-format"]:checked')?.value || 'app_complete';
-            if (format === 'id') {
-                await window.Exporter.exportID();
-            } else if (format === 'algo_complete') {
-                await window.Exporter.exportAlgoComplete();
-            } else if (format === 'letterboxd') {
-                await window.Exporter.exportLetterboxdCSV();
-            } else if (format === 'trakt') {
-                await window.Exporter.exportTraktMoviesCSV();
-                await window.Exporter.exportTraktShowsCSV();
-            } else {
-                const options = {
-                    data: document.getElementById('export-chk-data').checked,
-                    settings: document.getElementById('export-chk-settings').checked,
-                    cache: document.getElementById('export-chk-cache').checked
-                };
-                await window.Exporter.exportComplete(options);
+            try {
+                if (format === 'id') {
+                    await window.Exporter.exportID();
+                } else if (format === 'algo_complete') {
+                    await window.Exporter.exportAlgoComplete();
+                } else if (format === 'letterboxd') {
+                    await window.Exporter.exportLetterboxdCSV();
+                } else if (format === 'trakt') {
+                    await window.Exporter.exportTraktMoviesCSV();
+                    await window.Exporter.exportTraktShowsCSV();
+                } else {
+                    const options = {
+                        data: document.getElementById('export-chk-data').checked,
+                        settings: document.getElementById('export-chk-settings').checked,
+                        cache: document.getElementById('export-chk-cache').checked
+                    };
+                    await window.Exporter.exportComplete(options);
+                }
+                localStorage.setItem('dfwatch_has_exported', '1');
+                localStorage.setItem('dfwatch_last_backup_at', String(Date.now()));
+                showToast(window.I18n ? window.I18n.get('toast.export') : 'Export téléchargé !');
+            } catch (err) {
+                console.error('Export failed:', err);
+                showToast('Erreur lors de l\'export.');
             }
-            localStorage.setItem('dfwatch_has_exported', '1');
-            localStorage.setItem('dfwatch_last_backup_at', String(Date.now()));
-            showToast(window.I18n ? window.I18n.get('toast.export') : 'Export téléchargé !');
         });
     }
 
@@ -6081,12 +6086,18 @@ window.renderAvatarParticles = function(colors) {
         });
     }
 
-    function downloadCanvas(canvas) {
+    async function downloadCanvas(canvas) {
         const rawTitle = currentShareCardItem ? (currentShareCardItem.name || currentShareCardItem.title || 'DFWatch') : 'DFWatch';
-        const link = document.createElement('a');
-        link.download = `DFWatch-${sanitizeFilename(rawTitle)}.png`;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
+        const filename = `DFWatch-${sanitizeFilename(rawTitle)}.png`;
+        const dataUrl = canvas.toDataURL('image/png');
+        if (window.Exporter?._downloadFile) {
+            await window.Exporter._downloadFile(dataUrl, filename, 'image/png', 'base64');
+        } else {
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = dataUrl;
+            link.click();
+        }
         showToast('Image téléchargée !');
     }
 
