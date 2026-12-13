@@ -182,3 +182,33 @@ document.addEventListener('click', (e) => {
     requestAnimationFrame(() => DFWSEngine.refreshLiquidGlass());
   }
 });
+
+// Sync real DFWatch stats to Android Home-Screen Widget & Nothing Glyph Toy
+function syncDFWatchWidget() {
+  try {
+    const plugin = window.Capacitor?.Plugins?.DFWWidget;
+    if (!plugin?.updateWidget) return;
+    const xpEl = document.querySelector('[data-dfw-xp], .xp-badge, #profile-xp');
+    const rankEl = document.querySelector('[data-dfw-rank], .rank-badge, #profile-rank');
+    const hoursEl = document.querySelector('[data-dfw-hours], #stat-watch-hours');
+    const seriesEl = document.querySelector('[data-dfw-series], #stat-completed-series');
+    const moviesEl = document.querySelector('[data-dfw-movies], #stat-completed-movies');
+    const watchHours = hoursEl?.textContent?.trim() || (localStorage.getItem('dfwatch_total_hours') ? `${localStorage.getItem('dfwatch_total_hours')}h` : '0h');
+    const completedSeries = seriesEl?.textContent?.trim() || localStorage.getItem('dfwatch_completed_series') || '0';
+    const completedMovies = moviesEl?.textContent?.trim() || localStorage.getItem('dfwatch_completed_movies') || '0';
+    const rank = rankEl?.textContent?.trim() || localStorage.getItem('dfwatch_rank') || (xpEl?.textContent?.trim() || 'Spectateur');
+    const nextTitle = localStorage.getItem('dfwatch_next_title') || 'Touchez pour ouvrir DFWatch';
+    plugin.updateWidget({
+      watchHours,
+      completedSeries,
+      completedMovies,
+      rank,
+      rankShort: rank.slice(0, 5).toUpperCase(),
+      nextTitle
+    }).catch(() => {});
+  } catch (_) {}
+}
+window.addEventListener('load', () => setTimeout(syncDFWatchWidget, 1500));
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') syncDFWatchWidget();
+});
