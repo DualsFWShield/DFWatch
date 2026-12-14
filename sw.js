@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dfwatch-v11';
+const CACHE_NAME = 'dfwatch-v12';
 const IMAGE_CACHE_NAME = 'dfwatch-images-v1';
 const IMAGE_CORS_CACHE_NAME = 'dfwatch-images-cors-v1';
 const CORE_ASSETS = [

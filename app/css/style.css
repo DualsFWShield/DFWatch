@@ -3285,15 +3285,66 @@ select option, select.form-input option, select.sort-select option {
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   TUTORIAL (DRIVER.JS OVERRIDES)
-   ═══════════════════════════════════════════════════════════════ */
-body.tutorial-active .driver-active-element {
-    pointer-events: none !important;
-}
-
-/* ═══════════════════════════════════════════════════════════════
    TUTORIAL / DRIVER.JS & TOASTS
    ═══════════════════════════════════════════════════════════════ */
+.tutorial-welcome-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-confirm, 460);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    animation: tutorialFadeIn 0.2s ease;
+}
+.tutorial-welcome-card {
+    width: 100%;
+    max-width: 390px;
+    padding: 26px 24px 22px;
+    border-radius: var(--r-20, 20px);
+    background: var(--surface-2, #141923);
+    border: 1px solid var(--border-default, rgba(255, 255, 255, 0.14));
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 24px var(--iris-glow);
+    color: var(--text-primary);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.tutorial-welcome-card h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+.tutorial-welcome-card p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+.tutorial-welcome-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 8px;
+}
+.tutorial-welcome-actions .action-btn {
+    flex: 1;
+    min-height: 42px;
+    justify-content: center;
+}
+@keyframes tutorialFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+body.tutorial-active .custom-modal {
+    z-index: 1000000002 !important;
+}
 body.tutorial-active .driver-active-element {
     pointer-events: none !important;
 }

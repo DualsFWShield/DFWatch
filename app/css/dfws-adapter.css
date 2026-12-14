@@ -260,7 +260,8 @@
   -webkit-backdrop-filter: none;
 }
 
-:root[data-dfws-app="dfwatch"][data-dfws-style="liquid-glass"] .modal-content {
+:root[data-dfws-app="dfwatch"][data-dfws-style="liquid-glass"] .modal-content,
+:root[data-dfws-app="dfwatch"][data-dfws-style="liquid-glass"] .tutorial-welcome-card {
   background: var(--dfws-lg-modal-surface, var(--dfws-surface));
   border: 1px solid var(--dfws-lg-border-strong, var(--dfws-border-strong));
   backdrop-filter: var(--dfws-lg-backdrop-filter, var(--dfws-lg-blur, blur(22px) saturate(185%)));
@@ -296,7 +297,8 @@
 :root[data-dfws-app="dfwatch"][data-dfws-style="nothing"] .glass-panel,
 :root[data-dfws-app="dfwatch"][data-dfws-style="nothing"] .settings-card,
 :root[data-dfws-app="dfwatch"][data-dfws-style="nothing"] .profile-hero,
-:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"] .modal-content {
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"] .modal-content,
+:root[data-dfws-app="dfwatch"][data-dfws-style="nothing"] .tutorial-welcome-card {
   background: var(--dfws-surface) !important;
   border: 1px solid var(--dfws-border) !important;
   box-shadow: none !important;
@@ -329,7 +331,8 @@
 :root[data-dfws-app="dfwatch"][data-dfws-style="flat"] #bottom-nav,
 :root[data-dfws-app="dfwatch"][data-dfws-style="flat"] .glass-panel,
 :root[data-dfws-app="dfwatch"][data-dfws-style="flat"] .settings-card,
-:root[data-dfws-app="dfwatch"][data-dfws-style="flat"] .modal-content {
+:root[data-dfws-app="dfwatch"][data-dfws-style="flat"] .modal-content,
+:root[data-dfws-app="dfwatch"][data-dfws-style="flat"] .tutorial-welcome-card {
   background: var(--dfws-surface) !important;
   border: 1.5px solid var(--dfws-border) !important;
   box-shadow: none !important;
@@ -344,7 +347,8 @@
 :root[data-dfws-app="dfwatch"][data-dfws-style="neon"] #bottom-nav,
 :root[data-dfws-app="dfwatch"][data-dfws-style="neon"] .glass-panel,
 :root[data-dfws-app="dfwatch"][data-dfws-style="neon"] .settings-card,
-:root[data-dfws-app="dfwatch"][data-dfws-style="neon"] .modal-content {
+:root[data-dfws-app="dfwatch"][data-dfws-style="neon"] .modal-content,
+:root[data-dfws-app="dfwatch"][data-dfws-style="neon"] .tutorial-welcome-card {
   border-color: color-mix(in srgb, var(--dfws-accent) 48%, transparent);
   box-shadow: 0 0 18px color-mix(in srgb, var(--dfws-accent) 20%, transparent);
 }

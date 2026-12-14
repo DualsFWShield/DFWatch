@@ -341,15 +341,31 @@
                 </div>
             </div>
         `;
+        document.documentElement.setAttribute('data-dfws-modal-open', 'true');
+        document.body.style.overflow = 'hidden';
         document.body.appendChild(promptDiv);
+
+        const onEsc = (ev) => {
+            if (ev.key === 'Escape') {
+                localStorage.setItem('dfwatch_tutorial_done', 'true');
+                closeWelcomeModal();
+            }
+        };
+        function closeWelcomeModal() {
+            document.removeEventListener('keydown', onEsc);
+            promptDiv.remove();
+            document.documentElement.removeAttribute('data-dfws-modal-open');
+            document.body.style.overflow = '';
+        }
+        document.addEventListener('keydown', onEsc);
 
         document.getElementById('btn-tut-skip')?.addEventListener('click', () => {
             localStorage.setItem('dfwatch_tutorial_done', 'true');
-            promptDiv.remove();
+            closeWelcomeModal();
         });
 
         document.getElementById('btn-tut-start')?.addEventListener('click', () => {
-            promptDiv.remove();
+            closeWelcomeModal();
             startTutorial();
         });
     }
